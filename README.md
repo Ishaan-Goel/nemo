@@ -9,9 +9,9 @@
 
 *Built by Ishaan Goel*
 
-**Predict how a real human brain responds to your brand video — before you spend a dollar on media.**
+**The first brand intelligence platform built on cortical neuroscience. See your brand through 200 simulated brains — before you spend a dollar on media.**
 
-Nemo uses the TRIBE v2 model to generate fMRI-grade BOLD signal predictions across 20,484 cortical vertices for any uploaded brand video. It runs those predictions through 200 simulated consumer personas and surfaces a deep neuroscience report telling you exactly which brain regions engaged, when they peaked, how well the message encoded into memory, and where attention dropped.
+Nemo uses Meta FAIR's **TRIBE v2** foundation model to generate fMRI-grade BOLD signal predictions across 20,484 cortical vertices for any uploaded brand video. It runs those predictions through 200 AI consumer personas and surfaces a deep neuroscience report telling you exactly which brain regions engaged, when they peaked, how well the message encoded into memory, and where attention dropped.
 
 ---
 
@@ -19,9 +19,9 @@ Nemo uses the TRIBE v2 model to generate fMRI-grade BOLD signal predictions acro
 
 Upload a video. Within seconds, Nemo:
 
-1. **Encodes the video into brain space** using TRIBE v2 — a tri-modal (video + audio + language) foundation model trained on 720 subjects and 1,000+ hours of fMRI data.
-2. **Streams live cortical activations** over WebSocket — a 3D brain mesh on the frontend lights up in real-time as each segment is processed, coloring 20,484 vertices with the predicted BOLD signal.
-3. **Generates a Cortical Brand Intelligence Report** with 10+ sections:
+1. **Encodes the video into brain space** using TRIBE v2 — a tri-modal (video + audio + language) foundation model trained on 720 subjects and 1,000+ hours of fMRI data from Meta FAIR.
+2. **Streams live cortical activations** over WebSocket — a 3D brain mesh lights up in real-time as each segment is processed, coloring all 20,484 vertices with predicted BOLD signal.
+3. **Generates a Cortical Brand Intelligence Report** across 10+ sections:
    - 7 composite scores (Brand Impact, Recall, Attention, Multimodal Synergy, Emotional Signal, Memory Encoding, Cortical Depth)
    - Per-region breakdowns for Visual (V1/V4/MT+), Auditory (A1/Belt/STS), Language (Broca 44/45, Wernicke, Angular), and Executive (DLPFC/ACC/FEF) cortex
    - Cortical processing order (V1 → A1 → MT+ → Broca → Wernicke → DLPFC)
@@ -29,12 +29,13 @@ Upload a video. Within seconds, Nemo:
    - Memory encoding quality (sustained Broca + Wernicke predicts 24h recall)
    - Language left-lateralization index
    - Emotional signal from Angular gyrus / TPJ
-   - Risk flags with neuroscience rationale
-   - Prioritized optimization recommendations
-4. **Timeline scrubber** — a segment-by-segment cortical timeline below the brain. Click any segment to rewind the brain mesh to that exact moment, showing which regions were lighting up at that second of your video.
-5. **Consumer persona agents** — 200 AI personas react in real-time with comments as the analysis streams in.
+   - Prioritized risk flags and optimization recommendations
+4. **Timeline scrubber** — a segment-by-segment cortical timeline below the brain. Click any segment to rewind the mesh to that exact moment, showing which regions were active at that second.
+5. **200 AI consumer personas** react in real-time with comments as the analysis streams in — across generations, industries, psychographics, and global markets.
+6. **Ideation workspace** — describe your product, get AI-generated target segments, hooks, KPIs, and platform fit visualized as an interactive React Flow graph with web-sourced evidence via Scout.
+7. **Voice agent** — conversational interface for querying your brand report hands-free using Vapi.
 
-Every technical metric has a plain-English label so non-neuroscientists can act on the data immediately.
+Every metric has a plain-English label so non-neuroscientists can act on data immediately.
 
 ---
 
@@ -46,42 +47,39 @@ Every technical metric has a plain-English label so non-neuroscientists can act 
 |---|---|
 | API server | **FastAPI** + **uvicorn** |
 | Real-time streaming | **WebSockets** (asyncio queue per job) |
-| Brain model | **TRIBE v2** via `cortexlab-toolkit 0.2.0` (`TribeModel.from_pretrained("facebook/tribev2")`) |
-| Audio transcription | **whisperX 3.8.6** (subprocess, called by `get_events_dataframe`) |
-| Cortical atlas | **Destrieux surface atlas** on **fsaverage5** via `nilearn` — 17 anatomically correct ROIs, real vertex assignments |
-| Tensor framework | **PyTorch 2.8.0** |
+| Brain model | **TRIBE v2** (Meta FAIR) — tri-modal fMRI foundation model, 720 subjects |
+| Cortical atlas | **Destrieux surface atlas** on **fsaverage5** via `nilearn` — 17 anatomically correct ROIs |
+| Audio transcription | **whisperX** |
+| Tensor framework | **PyTorch** |
 | Numerical computing | **NumPy** |
-| Cognitive scoring | `CortexLab CognitiveLoadScorer` + custom ROI-mean fallback |
-| Temporal analysis | `CortexLab TemporalDynamicsAnalyzer` + custom peak-latency fallback |
 
 **Key backend files:**
 
-- `backend/inference.py` — TRIBE v2 wrapper, Destrieux atlas loader, demo-mode fallback with anatomically correct synthetic BOLD signals
-- `backend/scoring.py` — Deterministic brand scoring engine: 15+ metrics computed from cortical activations (multimodal synergy, emotional signal, memory encoding, language lateralization, peak latencies, visual hierarchy check, risk flags, recommendations)
-- `backend/main.py` — FastAPI app: `/api/analyze` upload endpoint + `/ws/brain/{job_id}` WebSocket stream
+- `backend/inference.py` — TRIBE v2 wrapper + Destrieux atlas loader. Maps 20,484 fsaverage5 vertices to 17 ROIs across 4 cognitive dimensions.
+- `backend/scoring.py` — Deterministic brand scoring engine: 15+ metrics computed from cortical activations (multimodal synergy, emotional signal, memory encoding, language lateralization, peak latencies, visual hierarchy check, risk flags).
+- `backend/main.py` — FastAPI app: `/api/analyze` upload endpoint + `/ws/brain/{job_id}` WebSocket stream.
 
 ### Frontend
 
 | Layer | Technology |
 |---|---|
-| Framework | **Next.js 15** (App Router, `"use client"`) |
+| Framework | **Next.js 15** (App Router) |
 | Language | **TypeScript** |
 | 3D brain rendering | **Three.js** — OBJ mesh loader, vertex colors, OrbitControls, raycasting for click-to-inspect |
+| Ideation graph | **React Flow** — auto-layouted node graph of segments, hooks, KPIs |
 | Animations | **Framer Motion** |
-| Styling | Inline styles (monospace, dark-mode-first design system) |
 | Auth | **Auth0** + **Supabase** |
 | State | **Zustand** |
-
-**Key frontend files:**
-
-- `frontend/src/components/brain-3d.tsx` — Three.js brain visualization. Vertex colors driven by either live BOLD activations (hot-color ramp) or cognitive profile (Destrieux ROI atlas, base64-encoded vertex→dimension + vertex→ROI lookup maps). Raycasting for click-to-inspect popups.
-- `frontend/src/app/analyze/page.tsx` — Main workspace: upload zone, WebSocket client, all-frames store, cortical timeline scrubber, 10-section brand report.
+| Database | **MongoDB** + **Mongoose** |
+| AI | **Cohere** (embeddings + generation) |
+| Voice | **Vapi** |
+| Web research | **Playwright** + **Cheerio** (Scout crawler) |
 
 ---
 
 ## Brain atlas
 
-The 3D brain mesh is an **fsaverage5** cortical surface (10,242 vertices per hemisphere, 20,484 bilateral). ROI assignments come from the **Destrieux surface parcellation** loaded via `nilearn` at server startup. 17 ROIs are mapped to 4 cognitive dimensions:
+The 3D brain mesh is an **fsaverage5** cortical surface (10,242 vertices per hemisphere, 20,484 bilateral). ROI assignments come from the **Destrieux surface parcellation** via `nilearn`. 17 ROIs mapped to 4 cognitive dimensions:
 
 | Dimension | Regions |
 |---|---|
@@ -89,6 +87,36 @@ The 3D brain mesh is an **fsaverage5** cortical surface (10,242 vertices per hem
 | Auditory | A1 (Heschl's), A-belt, STS |
 | Language | Broca 44, Broca 45, Wernicke, Angular, STS-lang |
 | Executive | DLPFC, FEF/SMA, ACC, Superior Frontal |
+
+---
+
+## How the scoring works
+
+All metrics are computed deterministically from TRIBE v2 BOLD predictions — no LLM, no lookup table.
+
+| Metric | Formula |
+|---|---|
+| **Brand Impact** | `0.40 × attention + 0.35 × recall + 0.15 × (1 − exec_penalty) + 0.10 × sensory_mean` |
+| **Recall** | `0.55 × language_processing + 0.45 × memory_encoding` |
+| **Attention Retention** | `0.40 × visual + 0.30 × auditory + 0.30 × language − executive_penalty` |
+| **Multimodal Synergy** | Geometric mean of V/A/L modalities × balance factor (TPOJ convergence gain) |
+| **Memory Encoding** | Sustained Broca + Wernicke BOLD (phonological loop + semantic encoding proxy) |
+| **Emotional Signal** | Angular gyrus + TPJ sustained activation |
+| **Language Lateralization** | Broca 44/45 left-hemisphere dominance index |
+
+---
+
+## Research basis
+
+Key neuroscience findings incorporated into the scoring model:
+
+- FFA activates for faces, PPA for scenes, EBA for bodies, VWFA for written text
+- Language response propagates from primary auditory cortex (~3s) to inferior frontal gyrus
+- Left-hemisphere lateralization is a reliable predictor of language encoding
+- Maximum multimodal gain occurs at the TPOJ when audio, visual, and language signals are temporally aligned
+- Five ICA components identified: auditory, language, motion, default mode, visual
+
+TRIBE v2 paper: d'Ascoli et al. 2026 (Meta FAIR)
 
 ---
 
@@ -101,13 +129,11 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pip install whisperx nilearn
+pip install whisperx nilearn torch
 uvicorn main:app --port 8001 --reload
 ```
 
-The server starts on `http://localhost:8001`. On first run it downloads the TRIBE v2 weights (~4 GB) from HuggingFace (`facebook/tribev2`). Subsequent runs load from cache.
-
-If TRIBE v2 is unavailable the server falls back to a deterministic synthetic mode that generates anatomically correct BOLD signals with realistic temporal dynamics (visual peaks early, language peaks at midpoint, executive rises late).
+On first run, TRIBE v2 weights (~4 GB) are downloaded from HuggingFace (`facebook/tribev2`) and cached locally.
 
 ### Frontend
 
@@ -119,32 +145,16 @@ npm run dev
 
 App runs on `http://localhost:3000`.
 
----
+### Environment variables
 
-## How the scoring works
-
-All metrics are computed deterministically from the predicted BOLD signals — no LLM, no lookup table.
-
-| Metric | Formula |
+| Variable | Description |
 |---|---|
-| **Brand Impact** | `0.40 × attention + 0.35 × recall + 0.15 × (1 − exec_penalty) + 0.10 × sensory_mean` |
-| **Recall** | `0.55 × language_processing + 0.45 × memory_encoding` |
-| **Attention Retention** | `0.40 × visual + 0.30 × auditory + 0.30 × language − executive_penalty` |
-| **Multimodal Synergy** | Geometric mean of V/A/L modalities × balance factor (measures TPOJ gain) |
-| **Memory Encoding** | Sustained Broca + Wernicke BOLD (proxy for phonological loop + semantic encoding) |
-| **Emotional Signal** | Angular gyrus + TPJ sustained activation (TPJ responds to social/emotional content) |
-| **Language Lateralization** | Broca 44/45 left-hemisphere dominance index |
-
----
-
-## Research basis
-
-Built by **Ishaan Goel**. Key neuroscience findings incorporated into the scoring model:
-- FFA activates for faces, PPA for scenes, EBA for bodies, VWFA for written text
-- Language response propagates from primary auditory cortex (~3s) to inferior frontal gyrus
-- Left-hemisphere lateralization is a reliable predictor of language encoding
-- Maximum multimodal gain occurs at the temporal-parietal-occipital junction when audio, visual, and language signals are temporally aligned
-- Five ICA components identified: auditory, language, motion, default mode, visual
+| `NEXT_PUBLIC_BACKEND_URL` | FastAPI server URL (default `http://localhost:8001`) |
+| `AUTH0_SECRET` / `AUTH0_CLIENT_ID` / `AUTH0_CLIENT_SECRET` | Auth0 credentials |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase project |
+| `MONGODB_URI` | MongoDB connection string |
+| `COHERE_API_KEY` | Cohere API key |
+| `VAPI_API_KEY` | Vapi voice agent key |
 
 ---
 
@@ -153,19 +163,38 @@ Built by **Ishaan Goel**. Key neuroscience findings incorporated into the scorin
 ```
 nemo/
 ├── backend/
-│   ├── main.py          # FastAPI server, WebSocket streaming
-│   ├── inference.py     # TRIBE v2 wrapper, Destrieux atlas, demo fallback
-│   ├── scoring.py       # Brand scoring engine (15+ cortical metrics)
+│   ├── main.py           # FastAPI server, WebSocket streaming
+│   ├── inference.py      # TRIBE v2 wrapper, Destrieux atlas ROI loader
+│   ├── scoring.py        # Brand scoring engine (15+ cortical metrics)
 │   └── requirements.txt
 └── frontend/
     └── src/
         ├── app/
-        │   ├── analyze/     # Main analysis workspace
-        │   ├── dashboard/   # Project dashboard
-        │   ├── projects/    # Project management
-        │   └── tunnel/      # Additional tools
+        │   ├── analyze/      # Core analysis workspace — upload, 3D brain, report
+        │   ├── tunnel/       # Ideation workspace — React Flow segment graph
+        │   ├── dashboard/    # Project & session management
+        │   ├── projects/     # Project list view
+        │   ├── report/[id]/  # Shareable report page
+        │   ├── compare/      # Side-by-side brand report comparison
+        │   └── voice-agent/  # Vapi conversational interface
         └── components/
-            ├── brain-3d.tsx         # Three.js cortical surface renderer
-            ├── globe-3d.tsx         # 3D globe visualization
-            └── voice-agent.tsx      # Voice interaction layer
+            ├── brain-3d.tsx           # Three.js cortical surface renderer
+            ├── simulation-dashboard.tsx # 200-persona live feed
+            ├── voice-agent.tsx        # Vapi voice interface
+            ├── flow/                  # React Flow nodes + drawers
+            └── globe-3d.tsx           # 3D globe visualization
 ```
+
+---
+
+## Roadmap
+
+**v1.1** — Shareable report URLs, PDF export, segment comparison overlays
+
+**v1.2** — Multi-video A/B testing, frame-level attention heatmap export, Slack integration
+
+**v2.0** — **Swarm intelligence layer** — scale from 200 personas to millions of simulated consumers using distributed agent swarms, enabling statistically significant population-level cortical predictions across global demographics in real time
+
+---
+
+*Built by Ishaan Goel*
